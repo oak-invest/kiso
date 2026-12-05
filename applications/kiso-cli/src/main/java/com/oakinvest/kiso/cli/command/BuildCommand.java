@@ -204,7 +204,7 @@ public class BuildCommand extends AbstractCommand implements Callable<Integer> {
                         try {
                             FileUtils.writeStringToFile(
                                     new File(tagsDirectory, tag + MARKDOWN_EXTENSION),
-                                    TagPageGenerator.generate(finalKnowledgeBundle, configuration.site(), tag),
+                                    TagPageGenerator.generate(finalKnowledgeBundle, tag),
                                     StandardCharsets.UTF_8
                             );
                             print("Tag page generated for " + tag);

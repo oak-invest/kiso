@@ -2,7 +2,6 @@ package com.oakinvest.kiso.cli.v0_2.publisher;
 
 import com.oakinvest.kiso.cli.publisher.TagPageGenerator;
 import com.oakinvest.kiso.cli.util.BaseTest;
-import com.oakinvest.kiso.core.configuration.SiteConfiguration;
 import com.oakinvest.kiso.core.loader.KnowledgeBundleLoader;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -20,7 +19,7 @@ public class TagPageGeneratorTest extends BaseTest {
 
         // Testing tag page generation for "finance" tag without base url ==============================================
         var knowledgeBundle = KnowledgeBundleLoader.load(resourcePath);
-        assertThat(TagPageGenerator.generate(knowledgeBundle, SiteConfiguration.empty(), "finance"))
+        assertThat(TagPageGenerator.generate(knowledgeBundle, "finance"))
                 // Frontmatter.
                 .contains("""
                         ---
@@ -40,9 +39,7 @@ public class TagPageGeneratorTest extends BaseTest {
 
         // Testing tag page generation for "finance" tag with base url - Base URL should NOT be used ===================
         knowledgeBundle = KnowledgeBundleLoader.load(resourcePath);
-        assertThat(TagPageGenerator.generate(knowledgeBundle, SiteConfiguration.builder()
-                .baseUrl("https://acme.com/knowledge-base/")
-                .build(), "finance"))
+        assertThat(TagPageGenerator.generate(knowledgeBundle, "finance"))
                 .contains("""
                         ---
                         type: tag
