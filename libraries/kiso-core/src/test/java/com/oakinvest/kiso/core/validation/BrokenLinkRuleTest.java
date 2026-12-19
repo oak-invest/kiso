@@ -23,6 +23,9 @@ public class BrokenLinkRuleTest extends BaseTest {
     void acceptExistingLocalFiles(@TempDir final Path temporaryDirectory) throws IOException {
         createMarkdownFile(temporaryDirectory, "index.md", "");
         createMarkdownFile(temporaryDirectory, "overview.md", """
+                ---
+                type: Concept
+                ---
                 [Bundle-root concept](/notes/detail.md)
                 [Relative concept](notes/detail.md)
                 [Relative JSON artifact](references/snapshot.json)
@@ -30,6 +33,9 @@ public class BrokenLinkRuleTest extends BaseTest {
                 [Actually missing concept](notes/missing.md)
                 """);
         createMarkdownFile(temporaryDirectory, "notes/detail.md", """
+                ---
+                type: Concept
+                ---
                 [Root concept](/overview.md#overview)
                 [Relative concept](../overview.md?view=full#overview)
                 [Root artifact](/references/snapshot.json?download=true#example)
@@ -64,6 +70,9 @@ public class BrokenLinkRuleTest extends BaseTest {
         Files.writeString(temporaryDirectory.resolve("outside.json"), "{}");
         createMarkdownFile(rootDirectory, "index.md", "");
         createMarkdownFile(rootDirectory, "notes/detail.md", """
+                ---
+                type: Concept
+                ---
                 [Missing root concept](/missing.md)
                 [Missing relative artifact](../missing.json)
                 [Missing root artifact](/missing.json)
@@ -111,13 +120,22 @@ public class BrokenLinkRuleTest extends BaseTest {
                 [/dir2/uknownContent.md](./dir2/uknownContent.md)
                 """);
         createMarkdownFile(temporaryDirectory, "content.md", """
+                ---
+                type: Concept
+                ---
                 [/dir2/dir2subdir3/uknownContent.md](dir2/dir2subdir3/uknownContent.md)
                 """);
         createMarkdownFile(temporaryDirectory, "dir1/content1.md", """
+                ---
+                type: Concept
+                ---
                 [/index.md](../index.md)
                 [/uknownContent.md](../uknownContent.md)
                 """);
         createMarkdownFile(temporaryDirectory, "dir1/dir1subdir1/content11.md", """
+                ---
+                type: Concept
+                ---
                 [/dir2/uknownContent.md](../../dir2/uknownContent.md)
                 [/index.md](../../index.md)
                 [/content.md](../../index.md)
@@ -127,18 +145,24 @@ public class BrokenLinkRuleTest extends BaseTest {
                 [/content.md](../../index.md)
                 """);
         createMarkdownFile(temporaryDirectory, "dir1/dir1subdir2/content12.md", """
+                ---
+                type: Concept
+                ---
                 [/index.md](../../index.md)
                 [/content.md](../../index.md)
                 [/dir2/dir2subdir2/uknownContent.md](../../dir2/dir2subdir2/uknownContent.md)
                 """);
-        createMarkdownFile(temporaryDirectory, "dir2/dir2subdir1/content21.md", "");
+        createMarkdownFile(temporaryDirectory, "dir2/dir2subdir1/content21.md", "---\ntype: Concept\n---\n");
         createMarkdownFile(temporaryDirectory, "dir2/dir2subdir2/content22.md", """
+                ---
+                type: Concept
+                ---
                 [/index.md](../../index.md)
                 [/content.md](../../index.md)
                 [/dir2/dir2subdir3/uknownContent.md](../../dir2/dir2subdir3/uknownContent.md)
                 """);
         createMarkdownFile(temporaryDirectory, "dir2/dir2subdir2/index.md", "");
-        createMarkdownFile(temporaryDirectory, "dir2/dir2subdir3/content23.md", "");
+        createMarkdownFile(temporaryDirectory, "dir2/dir2subdir3/content23.md", "---\ntype: Concept\n---\n");
 
         var bundle = KnowledgeBundleLoader.load(temporaryDirectory);
 

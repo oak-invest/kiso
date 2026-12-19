@@ -23,7 +23,7 @@ public class ValidStatusRuleTest extends BaseTest {
     @ParameterizedTest(name = "{0} is a valid lifecycle status")
     @ValueSource(strings = {"draft", "stable", "deprecated"})
     void validLifecycleStatus(final String status, @TempDir final Path temporaryDirectory) throws IOException {
-        final var markdownFile = createMarkdownFile(temporaryDirectory, "status: " + status);
+        final var markdownFile = createMarkdownFile(temporaryDirectory, "type: Concept\nstatus: " + status);
 
         assertThat(rule.validate(createKnowledgeBundleWith(markdownFile), markdownFile)).isEmpty();
     }
@@ -39,7 +39,7 @@ public class ValidStatusRuleTest extends BaseTest {
     @Test
     @DisplayName("Invalid lifecycle status")
     void invalidLifecycleStatus(@TempDir final Path temporaryDirectory) throws IOException {
-        final var markdownFile = createMarkdownFile(temporaryDirectory, "status: invalid");
+        final var markdownFile = createMarkdownFile(temporaryDirectory, "type: Concept\nstatus: invalid");
 
         assertThat(rule.validate(createKnowledgeBundleWith(markdownFile), markdownFile)).satisfiesOnlyOnce(issue -> {
             assertThat(issue.severity()).isEqualTo(WARNING);

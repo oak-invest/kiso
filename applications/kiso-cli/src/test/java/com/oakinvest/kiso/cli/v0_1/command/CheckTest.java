@@ -109,16 +109,8 @@ public class CheckTest extends BaseTest {
                 .contains("Running check command")
                 .doesNotContain("No errors found.");
         assertThat(error.toString())
-                // invalid-encoding-1.md
-                .contains("ERROR - INVALID_ENCODING - File invalid-encoding-1.md is not valid UTF-8 encoded")
-                .contains("ERROR - MISSING_FRONTMATTER_TYPE - File invalid-encoding-1.md is missing mandatory 'type' in frontmatter")
-                // test/invalid-encoding-2.md
-                .contains("ERROR - INVALID_ENCODING - File test/invalid-encoding-2.md is not valid UTF-8 encoded")
-                .contains("ERROR - MISSING_FRONTMATTER_TYPE - File test/invalid-encoding-2.md is missing mandatory 'type' in frontmatter")
-                // missing-frontmatter.md
-                .contains("ERROR - MISSING_FRONTMATTER - File missing-frontmatter.md is missing mandatory frontmatter")
-                // missing-frontmatter-type.md
-                .contains("ERROR - MISSING_FRONTMATTER_TYPE - File missing-frontmatter-type.md is missing mandatory 'type' in frontmatter")
+                .doesNotContain("invalid-encoding-1.md", "invalid-encoding-2.md",
+                        "missing-frontmatter.md", "missing-frontmatter-type.md")
                 // test/invalid-timestamp.md
                 .contains("ERROR - INVALID_TIMESTAMP - File test/invalid-timestamp.md has invalid 'timestamp' in frontmatter. It must be in ISO 8601 datetime format")
                 // test/index.md
@@ -148,7 +140,7 @@ public class CheckTest extends BaseTest {
                 .contains("Running check command")
                 .doesNotContain("No errors found.");
         assertThat(error.toString())
-                .contains("ERROR - MISSING_FRONTMATTER_TYPE - File directoryWithError/test2.md is missing mandatory 'type' in frontmatter");
+                .contains("ERROR - INVALID_TIMESTAMP - File directoryWithError/test2.md has invalid 'timestamp' in frontmatter. It must be in ISO 8601 datetime format");
 
         // We execute the command without profile including ignore patterns ============================================
         output = new StringWriter();

@@ -78,6 +78,7 @@ import static com.oakinvest.kiso.core.util.contants.FrontmatterConstants.USAGE_W
 import static com.oakinvest.kiso.core.util.contants.FrontmatterConstants.USAGE_WINDOW_TO_KEY;
 import static com.oakinvest.kiso.core.util.contants.FrontmatterConstants.VERIFIED_KEY;
 import static com.oakinvest.kiso.core.util.contants.OKFConstants.ROOT_BUNDLE_NAME;
+import static com.oakinvest.kiso.core.util.types.MarkdownFileKind.CONCEPT;
 
 /**
  * Knowledge bundle loader - Load a directory and returns its corresponding {@link KnowledgeBundle}.
@@ -198,6 +199,8 @@ public class KnowledgeBundleLoader {
                     // Order by filename.
                     .sorted(Comparator.comparing(path -> path.getFileName().toString()))
                     .map(markdownPath -> loadMarkdownFile(rootBundle, markdownPath))
+                    // A .md file that has no frontmatter, or no type in its frontmatter, is not a concept. Consumers skip it. It does not affect conformance.
+                    .filter(file -> file.kind() != CONCEPT || (file.frontmatterPresent() && StringUtils.isNotBlank(file.frontmatter().type())))
                     .toList();
         } catch (IOException exception) {
             throw new KnowledgeBundleLoadingException("Unable to load Markdown files: " + bundleToLoad, exception);

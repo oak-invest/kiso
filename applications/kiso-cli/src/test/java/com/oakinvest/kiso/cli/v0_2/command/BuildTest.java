@@ -140,6 +140,9 @@ class BuildTest extends BaseTest {
                 Hello from the first topic.
                 """.stripIndent(), UTF_8);
 
+        Files.writeString(sourceDirectory.resolve("README.md"), "# Readme", UTF_8);
+        Files.writeString(sourceDirectory.resolve("topics/AGENTS.md"), "---\ntitle: Instructions\n---\n", UTF_8);
+
         // We execute the command ======================================================================================
         var output = new StringWriter();
         var error = new StringWriter();
@@ -171,6 +174,11 @@ class BuildTest extends BaseTest {
         assertThat(destinationDirectory.resolve("index.md")).exists();
         assertThat(destinationDirectory.resolve("topics/index.md")).exists();
         assertThat(destinationDirectory.resolve("topics/first-topic.md")).exists();
+
+        assertThat(destinationDirectory.resolve("README.md")).exists();
+        assertThat(destinationDirectory.resolve("topics/AGENTS.md")).exists();
+        assertThat(destinationDirectory.resolve("README.html")).doesNotExist();
+        assertThat(destinationDirectory.resolve("topics/AGENTS.html")).doesNotExist();
 
         // Testing generated website files =============================================================================
         assertThat(destinationDirectory.resolve("index.html")).exists();
@@ -223,7 +231,7 @@ class BuildTest extends BaseTest {
                 // We should not have the HTML assets directories in the llms.txt file.
                 .doesNotContain("## assets")
                 .doesNotContain("## assets/css")
-                .doesNotContain("## assets/js");
+                .doesNotContain("## assets/js", "README.md", "AGENTS.md");
 
         // Testing sitemap.xml file ====================================================================================
         assertThat(Files.readString(destinationDirectory.resolve(SITEMAP_XML_FILENAME), UTF_8))
@@ -231,13 +239,15 @@ class BuildTest extends BaseTest {
                 .contains("<loc>index.html</loc>")
                 .contains("<loc>topics/index.html</loc>")
                 .contains("<loc>topics/first-topic.html</loc>")
-                .contains("<lastmod>2026-06-24T10:00Z</lastmod>");
+                .contains("<lastmod>2026-06-24T10:00Z</lastmod>")
+                .doesNotContain("README.html", "AGENTS.html");
 
         // Testing search-index.json file ==============================================================================
         assertThat(Files.readString(destinationDirectory.resolve(SEARCH_INDEX_JSON_FILENAME), UTF_8))
                 .contains("\"id\" : \"topics/first-topic\"")
                 .contains("\"url\" : \"topics/first-topic.html\"")
-                .contains("\"title\" : \"First Topic\"");
+                .contains("\"title\" : \"First Topic\"")
+                .doesNotContain("README", "AGENTS");
     }
 
     @Test
@@ -249,9 +259,15 @@ class BuildTest extends BaseTest {
         Files.createDirectories(sourceDirectory);
         Files.createDirectories(destinationDirectory);
 
-        // We create a concept file without a frontmatter to trigger an error.
-        var file1 = sourceDirectory.resolve("missing-frontmatter.md");
-        Files.writeString(file1, "This file has no frontmatter.");
+        // We create a concept file with an invalid timestamp to trigger an error.
+        var file1 = sourceDirectory.resolve("invalid-timestamp.md");
+        Files.writeString(file1, """
+                ---
+                type: Concept
+                timestamp: invalid
+                ---
+                This concept has an invalid timestamp.
+                """);
 
         // We execute the command ======================================================================================
         var output = new StringWriter();
@@ -270,7 +286,7 @@ class BuildTest extends BaseTest {
                 .contains("Running build command")
                 .doesNotContain("Done!");
         assertThat(error.toString())
-                .contains("ERROR - MISSING_FRONTMATTER - File missing-frontmatter.md is missing mandatory frontmatter");
+                .contains("ERROR - INVALID_TIMESTAMP - File invalid-timestamp.md has invalid 'timestamp' in frontmatter. It must be in ISO 8601 datetime format");
     }
 
     @Test

@@ -248,9 +248,15 @@ class BuildTest extends BaseTest {
         Files.createDirectories(sourceDirectory);
         Files.createDirectories(destinationDirectory);
 
-        // We create a concept file without a frontmatter to trigger an error.
-        var file1 = sourceDirectory.resolve("missing-frontmatter.md");
-        Files.writeString(file1, "This file has no frontmatter.");
+        // We create a concept file with an invalid timestamp to trigger an error.
+        var file1 = sourceDirectory.resolve("invalid-timestamp.md");
+        Files.writeString(file1, """
+                ---
+                type: Concept
+                timestamp: invalid
+                ---
+                This concept has an invalid timestamp.
+                """);
 
         // We execute the command ======================================================================================
         var output = new StringWriter();
@@ -269,7 +275,7 @@ class BuildTest extends BaseTest {
                 .contains("Running build command")
                 .doesNotContain("Done!");
         assertThat(error.toString())
-                .contains("ERROR - MISSING_FRONTMATTER - File missing-frontmatter.md is missing mandatory frontmatter");
+                .contains("ERROR - INVALID_TIMESTAMP - File invalid-timestamp.md has invalid 'timestamp' in frontmatter. It must be in ISO 8601 datetime format");
     }
 
     @Test

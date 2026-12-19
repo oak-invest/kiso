@@ -23,7 +23,7 @@ public class ValidStaleAfterRuleTest extends BaseTest {
     @Test
     @DisplayName("Accept a valid stale after date")
     void validStaleAfter(@TempDir final Path temporaryDirectory) throws IOException {
-        final var markdownFile = createMarkdownFile(temporaryDirectory, "stale_after: 2026-08-26");
+        final var markdownFile = createMarkdownFile(temporaryDirectory, "type: Concept\nstale_after: 2026-08-26");
 
         assertThat(rule.validate(createKnowledgeBundleWith(markdownFile), markdownFile)).isEmpty();
     }
@@ -39,7 +39,7 @@ public class ValidStaleAfterRuleTest extends BaseTest {
     @ParameterizedTest(name = "{0} is not a valid stale after date")
     @ValueSource(strings = {"26-08-2026", "2026-8-26", "2026-02-30", ""})
     void invalidStaleAfter(final String staleAfter, @TempDir final Path temporaryDirectory) throws IOException {
-        final var markdownFile = createMarkdownFile(temporaryDirectory, "stale_after: " + staleAfter);
+        final var markdownFile = createMarkdownFile(temporaryDirectory, "type: Concept\nstale_after: " + staleAfter);
 
         assertThat(rule.validate(createKnowledgeBundleWith(markdownFile), markdownFile)).satisfiesOnlyOnce(issue -> {
             assertThat(issue.severity()).isEqualTo(WARNING);
